@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pool Co. customer app prototype</title>
+<meta name="claude:search" content="A clickable prototype of a pool service company's customer app, shown in a phone frame. Customers sign in with their email to see weekly service reports with water readings, an equipment and repair history, and a public page of holiday schedule updates. An owner view lets the business post updates and log repairs. Resembles a home-services customer portal or mobile app mock-up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0b5f8a,#04263a);--deep:light-dark(#073f5e,#021a28);--app:light-dark(#f4f8fb,#0c1a24);--card:light-dark(#fff,#13263400);--card:light-dark(#ffffff,#132634);--ink:light-dark(#0c2230,#e6f1f7);--mut:light-dark(#5a7180,#92aab8);--line:light-dark(#dde7ee,#22394a);--pool:light-dark(#0b84c6,#3fb1ec);--coral:#ff6b4a;--ok:light-dark(#178a5b,#4fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center;max-width:1240px;margin:0 auto;padding:40px 24px}
+.intro{color:#eaf6fc;max-width:440px}
+.intro h1{font-size:clamp(32px,4.5vw,50px);margin-bottom:16px}
+.intro p{color:#bfe0f0;margin:0 0 14px}
+.intro .sample{font-size:13px;color:#9cc8de}
+.mode{display:inline-flex;background:var(--deep);border-radius:999px;padding:4px;margin:10px 0 18px}
+.mode button{border:0;background:none;color:#cfe8f5;padding:10px 18px;border-radius:999px;min-height:44px;font-weight:600}
+.mode button[aria-pressed=true]{background:#fff;color:#073f5e}
+.tips{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:15px;color:#d6edf8}
+.tips li{padding-left:22px;position:relative}
+.tips li::before{content:"";position:absolute;left:0;top:8px;width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.phone{width:390px;height:800px;border-radius:48px;background:#05131c;padding:12px;box-shadow:0 30px 80px #0006}
+.screen{position:relative;height:100%;border-radius:38px;overflow:hidden;background:var(--app);display:flex;flex-direction:column}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px 16px}.intro{max-width:none}.phone{width:100%;max-width:420px;height:min(800px,calc(100vh - 40px));margin:0 auto;border-radius:40px;padding:10px}.screen{border-radius:32px}}
+</style>
+
+<div class="stage">
+  <section class="intro">
+    <h1>Your pool, in your pocket</h1>
+    <p>A working prototype of the Pool Co. customer app. Sign in, tap through the tabs, then switch to the owner view to post an update or log a repair and watch it land on the customer's side.</p>
+    <div class="mode" role="group" aria-label="View as">
+      <button id="mCust" aria-pressed="true">Customer view</button>
+      <button id="mOwn" aria-pressed="false">Owner view</button>
+    </div>
+    <ul class="tips">
+      <li>Sign in with any email, then any 6-digit code</li>
+      <li>Reports: tap one to open the full visit</li>
+      <li>Owner view: post a holiday update and switch back</li>
+    </ul>
+    <p class="sample" style="margin-top:18px">Customer names, readings and equipment are sample data. Nothing is saved between visits.</p>
+  </section>
+
+  <div class="phone"><div class="screen" id="screen"></div></div>
+</div>
+
+<style>
+.top{background:var(--pool);color:#fff;padding:22px 20px 18px}
+.top small{opacity:.85;font-size:13px}
+.top h2{font-size:26px;margin-top:2px}
+.body{flex:1;overflow-y:auto;padding:16px 16px 24px;display:grid;gap:14px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{font-size:18px;margin-bottom:6px}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--card);padding:6px 4px 14px}
+.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px;padding:6px 0}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--pool);font-weight:600}
+.btn{border:0;border-radius:14px;background:var(--pool);color:#fff;font-weight:600;padding:13px 18px;min-height:48px;width:100%}
+.btn.alt{background:none;color:var(--pool);border:1px solid var(--line)}
+.field{display:grid;gap:6px;font-size:14px;font-weight:500}
+.field input,.field textarea,.field select{border:1px solid var(--line);background:var(--app);border-radius:12px;padding:12px;width:100%}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--app);border-radius:12px;padding:10px;text-align:center}
+.read b{display:block;font-family:Outfit,sans-serif;font-size:20px}
+.read span{font-size:12px;color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.pill.hot{background:color-mix(in srgb,var(--coral) 16%,transparent);color:var(--coral)}
+.list{display:grid;gap:0}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%;min-height:56px}
+.li:last-child{border-bottom:0}
+.tl{display:grid;gap:0;margin-top:6px}
+.tl div{position:relative;padding:0 0 16px 22px;border-left:2px solid var(--line);margin-left:6px}
+.tl div::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--pool)}
+.tl div:last-child{padding-bottom:0}
+.tl b{display:block}
+.back{border:0;background:none;color:#fff;font-weight:600;padding:0;min-height:32px;margin-bottom:4px}
+.banner{background:var(--coral);color:#fff;border-radius:16px;padding:14px 16px}
+.banner h3{font-size:17px;margin-bottom:4px}
+.toast{position:absolute;left:12px;right:12px;top:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px #0004;transform:translateY(-140%);transition:transform .35s;z-index:5;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.toast i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--pool);display:grid;place-items:center}
+.photo{border-radius:14px;overflow:hidden;margin-top:10px;line-height:0}
+.login{flex:1;display:grid;align-content:center;gap:16px;padding:28px}
+.logo{width:72px;height:72px;border-radius:20px;background:var(--pool);display:grid;place-items:center}
+.ownbar{background:var(--deep);color:#fff;padding:22px 20px 18px}
+.ok{color:var(--ok);font-weight:600;font-size:14px}
+</style>
+
+<script>
+{
+const S=document.getElementById('screen');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={mode:'cust',auth:0,email:'',tab:'home',report:null,ownMsg:'',toast:null};
+
+const customers=[
+ {name:'Sarah Mitchell',email:'sarah.mitchell@example.com',addr:'Ponte Vedra Beach',pool:'Saltwater · 18,000 gal'},
+ {name:'James Ortiz',email:'jortiz@example.com',addr:'Atlantic Beach',pool:'Chlorine · 14,500 gal'}
+];
+const reports=[
+ {d:'Wed, Dec 9, 2026',tech:'Drew',r:{FC:'3.5',pH:'7.5',TA:'90',CYA:'70',Salt:'3,300',Temp:'66°'},added:['1 lb sodium bicarbonate'],tasks:['Skimmed surface','Brushed walls and steps','Emptied skimmer and pump baskets','Checked salt cell output'],note:'Water looks great. Cooler weather means less chlorine demand, so I turned the salt cell down to 40%.'},
+ {d:'Wed, Dec 2, 2026',tech:'Drew',r:{FC:'2.0',pH:'7.8',TA:'100',CYA:'70',Salt:'3,200',Temp:'69°'},added:['16 oz muriatic acid','1 gal liquid chlorine'],tasks:['Skimmed surface','Vacuumed floor','Emptied baskets','Backwashed filter'],note:'pH was running high, so I added acid. Filter pressure was up 8 psi, so I backwashed.'},
+ {d:'Wed, Nov 18, 2026',tech:'Drew',r:{FC:'4.0',pH:'7.4',TA:'95',CYA:'65',Salt:'3,250',Temp:'72°'},added:['Phosphate remover (1 dose)'],tasks:['Skimmed surface','Brushed walls','Emptied baskets'],note:'Lots of oak leaves this week. Consider a leaf net over the holidays if you’ll be away.'},
+ {d:'Wed, Nov 11, 2026',tech:'Drew',r:{FC:'3.0',pH:'7.6',TA:'90',CYA:'65',Salt:'3,300',Temp:'74°'},added:[],tasks:['Skimmed surface','Brushed walls and steps','Emptied baskets','Cleaned salt cell'],note:'Routine visit, no issues.'}
+];
+let equip=[
+ {n:'Pentair IntelliFlo VSF pump',s:'Variable speed · 3 HP',d:'Installed Aug 2026'},
+ {n:'Pentair IntelliChlor IC40 salt cell',s:'Up to 40,000 gal',d:'Installed Mar 2025'},
+ {n:'Hayward ProSeries sand filter',s:'S244T · 24 in',d:'Original, est. 2016'},
+ {n:'Pentair EasyTouch automation',s:'Controls pump, lights, cell',d:'Original, est. 2016'}
+];
+let repairs=[
+ {d:'Aug 14, 2026',t:'Pentair variable speed pump installed',x:'Replaced the single-speed pump with an IntelliFlo VSF. Expect lower power bills.'},
+ {d:'Apr 2, 2026',t:'Filter sand replaced',x:'New #20 silica sand, 300 lb. Laterals inspected, no cracks.'},
+ {d:'Mar 20, 2025',t:'Salt cell replaced',x:'Old cell was reading low output. New IC40 installed under warranty.'}
+];
+let updates=[
+ {d:'Dec 1, 2026',t:'Christmas and New Year schedule',x:'Holiday service will change for Christmas and New Year’s. Service will be suspended from Wednesday, December 23 until Monday, January 4, 2027. Your pool will be balanced and shocked on the final visit before the break.',hot:1},
+ {d:'Nov 10, 2026',t:'No service Thanksgiving week',x:'Service will not be available the week of Thanksgiving, beginning Wednesday, November 25, 2026. Regular routes resume the following week.'},
+ {d:'Oct 1, 2026',t:'Cooler weather tips',x:'As water cools, chlorine demand drops. We’ll be adjusting salt cell output on every visit, so no action is needed on your end.'}
+];
+
+const ic={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ rep:'<path d="M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ eq:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.8-.7-.7-2.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ up:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8 M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+};
+const wave='<svg viewBox="0 0 360 150" width="100%" role="img" aria-label="Pool photo placeholder"><rect width="360" height="150" fill="#3fb1ec"/><path d="M0 40 Q45 25 90 40 T180 40 T270 40 T360 40 V150 H0Z" fill="#1d93d1"/><path d="M0 80 Q45 65 90 80 T180 80 T270 80 T360 80 V150 H0Z" fill="#0b84c6"/><path d="M0 115 Q45 100 90 115 T180 115 T270 115 T360 115 V150 H0Z" fill="#0a6fa8"/><text x="16" y="28" fill="#fff" font-family="Inter" font-size="13">After-visit photo</text></svg>';
+
+const cust=()=>customers.find(c=>c.email===st.email.toLowerCase())||{...customers[0],email:st.email||customers[0].email};
+const readGrid=r=>'<div class="read">'+Object.entries({['Free Cl']:r.FC,pH:r.pH,Alkalinity:r.TA,CYA:r.CYA,Salt:r.Salt,Water:r.Temp}).map(([k,v])=>`<div><b>${esc(v)}</b><span>${k}</span></div>`).join('')+'</div>';
+
+function login(){
+ if(st.auth===0) return `<div class="login">
+  <div class="logo"><svg viewBox="0 0 40 40" width="40"><path d="M4 22q4-4 8 0t8 0 8 0 8 0M4 30q4-4 8 0t8 0 8 0 8 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="11" r="5" fill="#fff"/></svg></div>
+  <h2 style="font-size:30px">Welcome to Pool Co.</h2>
+  <p class="mut" style="margin:0">Sign in with the email where you get your service reports.</p>
+  <form id="f1" class="field" style="gap:12px"><label class="field">Email<input id="em" type="email" autocomplete="email" placeholder="you@example.com" value="sarah.mitchell@example.com" required></label><button class="btn">Send my code</button></form></div>`;
+ return `<div class="login">
+  <h2 style="font-size:28px">Check your email</h2>
+  <p class="mut" style="margin:0">We sent a 6-digit code to <b>${esc(st.email)}</b>. No password needed.</p>
+  <form id="f2" style="display:grid;gap:12px"><label class="field">Code<input id="cd" inputmode="numeric" maxlength="6" placeholder="123456" required pattern="[0-9]{6}"></label><button class="btn">Sign in</button><button type="button" class="btn alt" id="bk">Use a different email</button></form></div>`;
+}
+
+function home(){
+ const c=cust(),r=reports[0],u=updates[0];
+ return `<div class="top"><small>Good afternoon</small><h2>${esc(c.name.split(' ')[0])}’s pool</h2><small>${esc(c.addr)} · ${esc(c.pool)}</small></div>
+ <div class="body">
+  ${u.hot?`<div class="banner"><h3>${esc(u.t)}</h3><div style="font-size:14px">${esc(u.x.split('. ').slice(0,2).join('. '))}.</div></div>`:''}
+  <div class="card"><div class="row"><h3>Latest visit</h3><span class="pill">All balanced</span></div><div class="mut">${r.d} · Tech: ${r.tech}</div>${readGrid(r.r)}<button class="btn alt" style="margin-top:12px" data-rep="0">View full report</button></div>
+  <div class="card"><div class="row"><h3>Next visit</h3><span class="mut">Wednesday</span></div><div class="mut">Wed, Dec 16 · between 9 and 12</div></div>
+  <div class="card"><h3>Recent work</h3><div class="mut">${esc(repairs[0].t)} · ${esc(repairs[0].d)}</div></div>
+ </div>`;
+}
+function repList(){
+ if(st.report!==null){const r=reports[st.report];
+  return `<div class="top"><button class="back" id="rb">‹ All reports</button><h2>Service report</h2><small>${r.d} · Tech: ${r.tech}</small></div>
+  <div class="body">
+   <div class="card"><h3>Water readings</h3>${readGrid(r.r)}</div>
+   <div class="card"><h3>Chemicals added</h3><div class="mut">${r.added.length?r.added.map(esc).join('<br>'):'None needed'}</div></div>
+   <div class="card"><h3>Work completed</h3><div class="mut">${r.tasks.map(t=>'✓ '+esc(t)).join('<br>')}</div></div>
+   <div class="card"><h3>Tech notes</h3><div>${esc(r.note)}</div><div class="photo">${wave}</div></div>
+  </div>`;}
+ return `<div class="top"><small>Every weekly visit</small><h2>Service reports</h2></div>
+ <div class="body"><div class="card"><div class="list">${reports.map((r,i)=>`<button class="li" data-rep="${i}"><span><b>${r.d}</b><br><span class="mut">pH ${r.r.pH} · Cl ${r.r.FC} · ${r.added.length?r.added.length+' chemical'+(r.added.length>1?'s':'')+' added':'no chemicals needed'}</span></span><span class="mut">›</span></button>`).join('')}</div></div>
+ <p class="mut" style="margin:0 4px">Reports appear here automatically after each visit, the same ones we email you.</p></div>`;
+}
+function eqView(){
+ return `<div class="top"><small>Your pool’s history</small><h2>Equipment</h2></div>
+ <div class="body">
+  <div class="card"><h3>On your pad</h3><div class="list">${equip.map(e=>`<div class="li"><span><b>${esc(e.n)}</b><br><span class="mut">${esc(e.s)}</span></span><span class="mut" style="text-align:right;font-size:13px">${esc(e.d)}</span></div>`).join('')}</div></div>
+  <div class="card"><h3>Repairs and upgrades</h3><div class="tl">${repairs.map(r=>`<div><span class="mut">${esc(r.d)}</span><b>${esc(r.t)}</b><span class="mut">${esc(r.x)}</span></div>`).join('')}</div></div>
+ </div>`;
+}
+function upView(){
+ return `<div class="top"><small>For all customers</small><h2>Schedule and updates</h2></div>
+ <div class="body">${updates.map(u=>`<div class="card"><div class="row"><span class="mut">${esc(u.d)}</span>${u.hot?'<span class="pill hot">Schedule change</span>':''}</div><h3 style="margin-top:6px">${esc(u.t)}</h3><div>${esc(u.x)}</div></div>`).join('')}</div>`;
+}
+function tabs(){
+ return `<nav class="tabs">${[['home','Home',ic.home],['rep','Reports',ic.rep],['eq','Equipment',ic.eq],['up','Updates',ic.up]].map(([k,l,s])=>`<button data-tab="${k}" ${st.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${s}</svg>${l}</button>`).join('')}</nav>`;
+}
+function owner(){
+ return `<div class="ownbar"><small style="opacity:.8">Owner tools</small><h2 style="font-size:26px">Pool Co. admin</h2><small style="opacity:.8">Only you see this side</small></div>
+ <div class="body">
+  ${st.ownMsg?`<div class="ok">${esc(st.ownMsg)}</div>`:''}
+  <form class="card" id="fu" style="display:grid;gap:10px"><h3>Post a schedule update</h3>
+   <label class="field">Title<input id="ut" required value="Office closed New Year’s Day"></label>
+   <label class="field">Message<textarea id="ux" rows="3" required>We’re closed Friday, January 1, 2027. Service is already paused that week, so no visits are affected.</textarea></label>
+   <label style="display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px"><input type="checkbox" id="uh" style="width:20px;height:20px"> Mark as schedule change</label>
+   <button class="btn">Post and notify everyone</button></form>
+  <form class="card" id="fr" style="display:grid;gap:10px"><h3>Log a repair</h3>
+   <label class="field">Customer<select id="rc">${customers.map(c=>`<option>${esc(c.name)}</option>`).join('')}</select></label>
+   <label class="field">What was done<input id="rt" required value="Salt cell cleaned and inspected"></label>
+   <label class="field">Details<input id="rx" value="Light scale removed with acid wash. Output back to normal."></label>
+   <button class="btn">Add to customer history</button></form>
+  <div class="card"><h3>Reports feed</h3><div class="mut">Skimmer report copies arrive at reports@ and file to the customer by email address.</div><div class="list" style="margin-top:6px">${['sarah.mitchell@example.com','jortiz@example.com'].map(e=>`<div class="li"><span>${e}</span><span class="pill">Filed</span></div>`).join('')}</div></div>
+ </div>`;
+}
+
+function render(){
+ let h='';
+ if(st.mode==='own') h=owner();
+ else if(!st.auth||st.auth===1) h=login();
+ else h=({home,rep:repList,eq:eqView,up:upView}[st.tab])()+tabs();
+ h+=`<div class="toast${st.toast?' on':''}" role="status"><i><svg viewBox="0 0 24 24" width="20">${ic.up.replace('currentColor','#fff')}</svg></i><span><b style="font-size:14px">Pool Co.</b><br><span style="font-size:14px">${st.toast?esc(st.toast):''}</span></span></div>`;
+ S.innerHTML=h;
+ const b=S.querySelector('.body');if(b)b.scrollTop=0;
+}
+
+S.addEventListener('submit',e=>{
+ e.preventDefault();const id=e.target.id,v=x=>S.querySelector('#'+x).value.trim();
+ if(id==='f1'){st.email=v('em');st.auth=1}
+ else if(id==='f2'){st.auth=2;st.tab='home'}
+ else if(id==='fu'){const t=v('ut');updates.unshift({d:'Dec 11, 2026',t,x:v('ux'),hot:S.querySelector('#uh').checked?1:0});st.ownMsg='Posted. Every customer got a notification.';st.pendingToast=t}
+ else if(id==='fr'){repairs.unshift({d:'Dec 11, 2026',t:v('rt'),x:v('rx')});st.ownMsg='Added to '+S.querySelector('#rc').value+'’s history.'}
+ render();
+});
+S.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){st.tab=t.dataset.tab;st.report=null;render()}
+ else if(t.dataset.rep!==undefined){st.tab='rep';st.report=+t.dataset.rep;render()}
+ else if(t.id==='rb'){st.report=null;render()}
+ else if(t.id==='bk'){st.auth=0;render()}
+});
+function setMode(m){
+ st.mode=m;st.ownMsg='';
+ document.getElementById('mCust').setAttribute('aria-pressed',m==='cust');
+ document.getElementById('mOwn').setAttribute('aria-pressed',m==='own');
+ render();
+ if(m==='cust'&&st.pendingToast){
+  if(st.auth<2){st.auth=2;st.email=st.email||customers[0].email}
+  st.tab='up';render();
+  const msg=st.pendingToast;st.pendingToast=null;
+  setTimeout(()=>{st.toast='New update: '+msg;render();setTimeout(()=>{st.toast=null;render()},3500)},300);
+ }
+}
+document.getElementById('mCust').addEventListener('click',()=>setMode('cust'));
+document.getElementById('mOwn').addEventListener('click',()=>setMode('own'));
+render();
+}
+</script>
+</body>
+</html>
